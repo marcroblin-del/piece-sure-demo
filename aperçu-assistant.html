@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b3d91">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Pièce-Sûre">
+<title>PIÈCE-SÛRE AI — Aperçu</title>
+<style>
+  :root {
+    --bg: #f4f6fb; --card: #fff; --fg: #111;
+    --blue: #0b3d91; --dim: #6b7280; --line: #e5e7eb;
+    --green: #1a7f37; --orange: #b35900; --red: #b00020;
+  }
+  * { box-sizing: border-box; -webkit-text-size-adjust: 100%; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--fg);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 16px; line-height: 1.4; }
+  header {
+    background: var(--blue); color: #fff;
+    padding: calc(14px + env(safe-area-inset-top)) 18px 14px 18px;
+    position: sticky; top: 0; z-index: 100;
+    box-shadow: 0 2px 8px rgba(0,0,0,.15);
+  }
+  header h1 { margin: 0; font-size: 17px; font-weight: 700; }
+  header small { display: block; font-size: 12px; opacity: .8; margin-top: 2px; }
+  .badge-apercu {
+    display: inline-block; font-size: 10px; background: rgba(255,255,255,.18);
+    padding: 2px 8px; border-radius: 10px; margin-top: 6px;
+    letter-spacing: .5px; text-transform: uppercase; font-weight: 600;
+  }
+  main { padding: 16px; max-width: 900px; margin: 0 auto;
+    padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+  .card {
+    background: var(--card); border-radius: 10px; padding: 16px;
+    box-shadow: 0 1px 4px rgba(0,0,0,.06); margin-bottom: 14px;
+  }
+  label { display: block; font-weight: 600; font-size: 13px;
+    margin: 10px 0 4px; color: #333; }
+  input, select {
+    width: 100%; padding: 12px 12px; border: 1px solid #c7d0e0;
+    border-radius: 8px; font-size: 16px; background: #fff;
+    -webkit-appearance: none; appearance: none;
+  }
+  select { background-image: url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%236b7280' d='M6 8L0 0h12z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 14px center;
+    padding-right: 36px; }
+  input:focus, select:focus { outline: 2px solid var(--blue); outline-offset: 0;
+    border-color: var(--blue); }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .row.full { grid-template-columns: 1fr; }
+  button {
+    margin-top: 14px; width: 100%; min-height: 48px;
+    background: var(--blue); color: #fff; border: 0;
+    padding: 14px 20px; border-radius: 8px; font-size: 16px;
+    cursor: pointer; font-weight: 600; -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  button:active { opacity: .85; }
+  button:disabled { background: #7a8bb0; }
+  button.secondary { background: #e8eefb; color: var(--blue); }
+  button.secondary:active { background: #d4dff0; }
+  .hint { font-size: 12px; color: var(--dim); margin-top: 8px; line-height: 1.4; }
+  .quick {
+    display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px;
+  }
+  .quick button {
+    flex: 1 1 calc(33% - 6px); min-width: 90px; min-height: 40px;
+    margin: 0; padding: 8px; font-size: 12px; font-weight: 500;
+    background: #eef2fa; color: #0b3d91; border: 1px solid #d4dff0;
+  }
+  .quick button.active { background: var(--blue); color: #fff; }
+  .section-title { font-size: 15px; font-weight: 700; color: var(--blue);
+    margin: 0 0 10px 0; padding-bottom: 8px;
+    border-bottom: 2px solid var(--blue); }
+  .statut-global {
+    font-size: 16px; font-weight: 700; padding: 14px 16px;
+    border-radius: 8px; margin-bottom: 14px; text-align: center;
+  }
+  .statut-global.ok { background: #e6f6ea; color: var(--green);
+    border: 1px solid #b6e2c2; }
+  .statut-global.ko { background: #fdecec; color: var(--red);
+    border: 1px solid #f3b8b8; }
+  .step {
+    border-left: 4px solid var(--line); padding: 10px 12px;
+    margin: 8px 0; background: #f9fbff; border-radius: 0 6px 6px 0;
+    font-size: 14px; animation: fadein .35s ease-out;
+  }
+  .step.green { border-color: var(--green); }
+  .step.orange { border-color: var(--orange); }
+  .step.red { border-color: var(--red); }
+  .step .title { font-weight: 700; color: var(--blue); font-size: 13px;
+    margin-bottom: 4px; }
+  .step .meta { font-size: 12px; color: var(--dim); }
+  .step .decis { margin-top: 6px; font-weight: 700; font-size: 13px; }
+  .step .decis.ok { color: var(--green); }
+  .step .decis.ko { color: var(--red); }
+  .step .detail { margin-top: 4px; font-size: 13px; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); } }
+  .controles { margin-top: 12px; }
+  .ctrl-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 10px 12px; border-bottom: 1px solid var(--line); font-size: 14px;
+  }
+  .ctrl-row:last-child { border-bottom: 0; }
+  .ctrl-row .label { font-weight: 600; }
+  .ctrl-row .val { text-align: right; font-size: 13px; }
+  .ctrl-row .val .src { color: var(--dim); font-size: 11px; display: block; }
+  .avertissements {
+    background: #fff8e6; border-left: 4px solid #d39e00;
+    padding: 10px 14px; border-radius: 0 6px 6px 0;
+    font-size: 13px; margin-top: 12px;
+  }
+  .avertissements strong { color: #92400e; }
+  details { margin-top: 12px; }
+  summary { cursor: pointer; font-size: 13px; color: var(--blue);
+    font-weight: 600; padding: 8px 0; }
+  pre { background: #0f172a; color: #e6edf7; padding: 12px;
+    border-radius: 8px; font-size: 11px; overflow: auto;
+    font-family: "SF Mono", Menlo, monospace; max-height: 400px; }
+  .empty { text-align: center; color: var(--dim); padding: 30px 16px;
+    font-size: 14px; }
+  footer {
+    text-align: center; font-size: 11px; color: var(--dim);
+    padding: 20px 16px calc(20px + env(safe-area-inset-bottom));
+    border-top: 1px dashed #cbd5e1; margin-top: 20px;
+  }
+  .step-count { font-size: 12px; color: var(--dim); margin-top: 8px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>PIÈCE-SÛRE AI</h1>
+  <small>Ne pas deviner → vérifier → décider → tracer</small>
+  <span class="badge-apercu">Aperçu — outils simulés</span>
+</header>
+
+<main>
+
+  <div class="card">
+    <h2 class="section-title">Nouveau dossier</h2>
+
+    <label for="vin">VIN (17 caractères)</label>
+    <input id="vin" type="text" inputmode="text" autocapitalize="characters"
+           autocorrect="off" spellcheck="false" maxlength="17"
+           placeholder="WVWZZZAUZLW053403">
+
+    <label for="immat">Immatriculation (optionnel)</label>
+    <input id="immat" type="text" autocapitalize="characters"
+           autocorrect="off" spellcheck="false" maxlength="20"
+           placeholder="AB-123-CD">
+
+    <div class="row">
+      <div>
+        <label for="famille">Famille</label>
+        <select id="famille">
+          <option value="freinage">Freinage</option>
+          <option value="filtration">Filtration</option>
+          <option value="suspension">Suspension</option>
+          <option value="direction">Direction</option>
+          <option value="distribution">Distribution</option>
+          <option value="eclairage">Éclairage</option>
+        </select>
+      </div>
+      <div>
+        <label for="position">Position</label>
+        <select id="position">
+          <option value="">—</option>
+          <option value="avant">Avant</option>
+          <option value="arriere">Arrière</option>
+          <option value="avant_gauche">Avant gauche</option>
+          <option value="avant_droit">Avant droit</option>
+          <option value="arriere_gauche">Arrière gauche</option>
+          <option value="arriere_droit">Arrière droit</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="row">
+      <div>
+        <label for="qte">Quantité</label>
+        <input id="qte" type="number" inputmode="numeric" min="1" value="1">
+      </div>
+      <div>
+        <label for="vendeur">Vendeur</label>
+        <input id="vendeur" type="text" value="vendeur_007">
+      </div>
+    </div>
+
+    <button id="btn-lancer">Lancer la vérification</button>
+    <div class="hint">Aucune commande n'est passée. Le dossier est préparé pour validation humaine.</div>
+
+    <p class="hint" style="margin-top:14px;font-weight:600;color:#333;">
+      Scénarios de démonstration rapides :
+    </p>
+    <div class="quick" id="quick">
+      <button data-sc="A">A · Vert complet</button>
+      <button data-sc="B">B · Orange (délai)</button>
+      <button data-sc="C">C · Bloqué (critères)</button>
+      <button data-sc="D">D · VIN invalide</button>
+      <button data-sc="E">E · Prix périmé</button>
+      <button data-sc="F">F · Bug injecté</button>
+      <button data-sc="G">G · Ambiguïté totale</button>
+      <button data-sc="H">H · Divergence moteur</button>
+    </div>
+  </div>
+
+  <div id="resultat">
+    <div class="card">
+      <div class="empty">
+        Saisissez un VIN et une famille de pièces,<br>
+        ou utilisez un scénario de démonstration rapide.
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  Mode aperçu — 4 outils simulés en JavaScript.<br>
+  Aucune donnée n'est envoyée à un serveur. Aucune clé API requise.
+</footer>
+
+<script>
+// ============================================================
+// SIMULATION DES 4 OUTILS
+// ============================================================
+function now() {
+  return new Date().toISOString().replace(/\.\d{3}Z$/, 'Z');
+}
+function nowMinus(minutes) {
+  const d = new Date(Date.now() - minutes * 60000);
+  return d.toISOString().replace(/\.\d{3}Z$/, 'Z');
+}
+function hash(s) {
+  // SHA-256 réel en JS pur serait long ; on simule un hash stable et crédible
+  let h = 0;
+  for (let i = 0; i < s.length; i++) h = ((h << 5) - h + s.charCodeAt(i)) | 0;
+  return 'sha256:' + Math.abs(h).toString(16).padStart(8, '0').repeat(8);
+}
+
+function mockDecode(vin) {
+  const v = (vin || '').toUpperCase();
+  if (v.length !== 17 || /[IOQ]/.test(v)) {
+    return { status: 'invalid_input', source: 'validation locale', timestamp: now(),
+             reason: 'VIN 17 caractères sans I, O, Q requis' };
+  }
+  if (v.startsWith('WVGZZZ1TZ1')) {
+    return { status: 'ambiguous', source: '7zap + vin-mcp (contradiction)', timestamp: now(),
+             candidates: [
+               { source: '7zap (ReefAPI)', make: 'Volkswagen', model: 'Golf VII', engine_code: 'CRB', year: 2016 },
+               { source: 'vin-mcp (NHTSA vPIC)', make: 'Volkswagen', model: 'Polo VI', engine_code: 'CHZ', year: 2015 }
+             ],
+             reason: 'modèle ET code moteur divergents',
+             action: 'demander la carte grise ou la plaque moteur' };
+  }
+  if (v.startsWith('WVGZZZ1TZ9')) {
+    return { status: 'ambiguous', source: '7zap + vin-mcp (divergence partielle)', timestamp: now(),
+             candidates: [
+               { source: '7zap (ReefAPI)', make: 'Volkswagen', model: 'Golf VII', engine_code: 'CRB', year: 2016 },
+               { source: 'vin-mcp (NHTSA vPIC)', make: 'Volkswagen', model: 'Golf VII', engine_code: 'CUN', year: 2016 }
+             ],
+             reason: 'marque et modèle concordants, code moteur divergent',
+             action: 'demander la plaque moteur (code moteur imprimé)' };
+  }
+  if (v.startsWith('WF0')) {
+    return { status: 'partial', source: 'vin-mcp (NHTSA vPIC)', timestamp: now(),
+             vehicle: { make: 'Ford', model: 'Focus', engine_code: null, year: 2018, market: 'US-partial' } };
+  }
+  if (v.startsWith('WVW')) {
+    return { status: 'ok', source: '7zap (ReefAPI)', timestamp: now(),
+             vehicle: { make: 'Volkswagen', model: 'Golf VII', engine_code: 'CRB', year: 2016 } };
+  }
+  if (v.startsWith('VF1')) {
+    return { status: 'ok', source: '7zap (ReefAPI)', timestamp: now(),
+             vehicle: { make: 'Renault', model: 'Clio IV', engine_code: 'K9K 612', year: 2015 } };
+  }
+  return { status: 'not_found', source: '7zap (ReefAPI)', timestamp: now(),
+           reason: 'VIN absent du catalogue' };
+}
+
+function mockCatalog(vehicle, famille, position) {
+  const make = (vehicle.make || '').toLowerCase();
+  if (make === 'ford' && famille === 'freinage') {
+    return { status: 'missing_criteria', source: 'TecDoc', timestamp: now(),
+             required_criteria: ['diamètre disque', 'système', 'côté'],
+             candidates_count: 4 };
+  }
+  if (make === 'volkswagen' && famille === 'freinage') {
+    return { status: 'confirmed', source: 'TecDoc', timestamp: now(),
+             references: [{ oem: '5Q0698151K', aftermarket_brand: 'Brembo',
+                            aftermarket_ref: 'P 85 126', compatibility_confirmed: true }] };
+  }
+  if (make === 'renault' && famille === 'filtration') {
+    return { status: 'confirmed', source: 'TecDoc', timestamp: now(),
+             references: [{ oem: '8200768913', aftermarket_brand: 'Mann',
+                            aftermarket_ref: 'HU 7005 z', compatibility_confirmed: true }] };
+  }
+  return { status: 'not_found', source: 'TecDoc', timestamp: now(),
+           reason: 'aucun article pour ce véhicule et cette famille' };
+}
+
+function mockStock() {
+  const d = new Date(Date.now() + 15 * 60000);
+  return { status: 'in_stock', quantity: 3, source: 'InvenTree', timestamp: now(),
+           valid_until: d.toISOString().replace(/\.\d{3}Z$/, 'Z') };
+}
+
+function mockPrice(scenario) {
+  if (scenario === 'B') {
+    return { status: 'price_only', source: 'InvenTree',
+             price: { value_ht: 12.40, currency: 'EUR', source: 'InvenTree price_breaks', timestamp: now() },
+             delay: { days: null, source: 'non disponible' }, timestamp: now() };
+  }
+  if (scenario === 'E' || scenario === 'F') {
+    return { status: 'ok', source: 'InvenTree',
+             price: { value_ht: 84.20, currency: 'EUR',
+                      source: 'InvenTree price_breaks', timestamp: nowMinus(25) },
+             delay: { days: 2, source: 'Fournisseur X', timestamp: now() }, timestamp: now() };
+  }
+  return { status: 'ok', source: 'InvenTree',
+           price: { value_ht: 84.20, currency: 'EUR',
+                    source: 'InvenTree price_breaks', timestamp: now() },
+           delay: { days: 2, source: 'Fournisseur X', timestamp: now() }, timestamp: now() };
+}
+
+// ============================================================
+// MOTEUR DU PARCOURS
+// ============================================================
+function runDossier(vin, immat, famille, position, qte, scenario) {
+  const etapes = [];
+  const vendeur = 'vendeur_007';
+  const client_ref = hash('client_demo');
+
+  // 1. VEHICULE
+  const v = mockDecode(vin);
+  etapes.push({ step: 'vehicule', resultat: v,
+    decision: (v.status === 'ok' || v.status === 'partial') ? 'poursuivre' : 'bloquer' });
+  if (v.status !== 'ok' && v.status !== 'partial') {
+    return finaliser(etapes, famille, position, vendeur, client_ref, v);
+  }
+
+  // 2. BESOIN
+  etapes.push({ step: 'besoin', resultat: { status: 'saisi', source: 'saisie vendeur',
+    timestamp: now(), famille, position }, decision: 'poursuivre' });
+
+  // 3. REFERENCE
+  const ref = mockCatalog(v.vehicle, famille, position);
+  etapes.push({ step: 'reference', resultat: ref,
+    decision: ref.status === 'confirmed' ? 'poursuivre' : 'bloquer' });
+  if (ref.status !== 'confirmed') {
+    return finaliser(etapes, famille, position, vendeur, client_ref, null, ref);
+  }
+
+  const art = ref.references[0];
+
+  // 4. OFFRE
+  const stock = mockStock();
+  etapes.push({ step: 'stock', resultat: stock,
+    decision: stock.status === 'in_stock' ? 'poursuivre' : 'bloquer' });
+
+  const prix = mockPrice(scenario);
+  etapes.push({ step: 'prix_delai', resultat: prix, decision: 'poursuivre' });
+
+  // 5. VALIDATION
+  etapes.push({ step: 'validation', resultat: { status: 'accord_recu',
+    source: 'saisie vendeur', timestamp: now() }, decision: 'poursuivre' });
+
+  return finaliser(etapes, famille, position, vendeur, client_ref, null, null, v.vehicle, art, stock, prix, scenario);
+}
+
+function finaliser(etapes, famille, position, vendeur, client_ref, vRaw, refRaw, vehicle, art, stock, prix, scenario) {
+  const controles = {
+    stock: { statut: '🔴', quantite: 0, source: 'non évalué — bloqué en amont', timestamp: now() },
+    prix: { statut: '🔴', valeur_ht: null, devise: 'EUR', source: 'non évalué — bloqué en amont', timestamp: now() },
+    delai: { statut: '🔴', jours: null, source: 'non évalué — bloqué en amont', timestamp: now() }
+  };
+
+  let bloquee = false;
+  let raisonBlocage = null;
+
+  // Blocage étape 1
+  if (vRaw) {
+    bloquee = true;
+    if (vRaw.status === 'ambiguous') raisonBlocage = 'Incohérence entre sources : 7zap et vin-mcp divergent. Demander la carte grise ou la plaque moteur avant tout devis.';
+    else if (vRaw.status === 'invalid_input') raisonBlocage = 'VIN invalide : vérifier la saisie (17 caractères, sans I/O/Q).';
+    else raisonBlocage = 'VIN non décodé : demander la carte grise.';
+  }
+
+  // Blocage étape 3
+  if (refRaw && refRaw.status !== 'confirmed') {
+    bloquee = true;
+    if (refRaw.status === 'missing_criteria') {
+      raisonBlocage = 'Critères discriminants manquants : ' + refRaw.required_criteria.join(', ');
+    } else {
+      raisonBlocage = 'Référence non confirmée : ' + refRaw.status;
+    }
+  }
+
+  // Cas vert / orange
+  if (!bloquee && stock && prix) {
+    controles.stock = { statut: '🟢', quantite: stock.quantity, source: stock.source,
+      timestamp: stock.timestamp, valid_until: stock.valid_until };
+
+    const seuil = new Date(Date.now() - 15 * 60000);
+    const prixTs = new Date(prix.price.timestamp);
+    const prixFrais = prixTs >= seuil;
+    controles.prix = {
+      statut: (prix.price.value_ht && prixFrais) ? '🟢' : '🟠',
+      valeur_ht: prix.price.value_ht, devise: prix.price.currency,
+      source: prix.price.source, timestamp: prix.price.timestamp
+    };
+    controles.delai = {
+      statut: prix.delay.days !== null ? '🟢' : '🟠',
+      jours: prix.delay.days, source: prix.delay.source, timestamp: prix.timestamp
+    };
+  }
+
+  const rouge = Object.values(controles).some(c => c.statut === '🔴');
+  const statutGlobal = bloquee ? 'BLOQUE' : (rouge ? 'BLOQUE' : 'PRET_POUR_VALIDATION_HUMAINE');
+  const orange = Object.entries(controles).filter(([k,c]) => c.statut === '🟠').map(([k]) => k);
+
+  const avertissements = [];
+  if (!bloquee) {
+    if (controles.prix.statut === '🟠') avertissements.push('Prix à contrôler : donnée > 15 min');
+    if (controles.delai.statut === '🟠') avertissements.push('Délai fournisseur non renseigné');
+  }
+
+  return {
+    statut_global: statutGlobal,
+    raison_blocage: raisonBlocage,
+    controles,
+    avertissements,
+    etapes,
+    synthese: {
+      ligne_1: `${vehicle ? vehicle.make + ' ' + vehicle.model : '—'} → ${art ? art.aftermarket_ref : 'N/A'} → ${bloquee ? '🔴' : (orange.length ? '🟠' : '🟢')}`,
+      ligne_2: raisonBlocage || (orange.length ? 'Contrôle 🟠 à lever : ' + orange.join(', ') : null),
+      ligne_3: statutGlobal === 'BLOQUE' ? 'BLOQUÉ' : 'PRÊT POUR VALIDATION HUMAINE'
+    }
+  };
+}
+
+// ============================================================
+// RENDU
+// ============================================================
+const SCENARIOS = {
+  A: { vin: 'WVWZZZAUZLW053403', famille: 'freinage', position: 'avant' },
+  B: { vin: 'VF1RFB00X12345678', famille: 'filtration', position: '' },
+  C: { vin: 'WF0AXXGCDA1234567', famille: 'freinage', position: 'avant' },
+  D: { vin: 'TESLA1234567890',   famille: 'eclairage', position: '' },
+  E: { vin: 'WVWZZZAUZLW053404', famille: 'freinage', position: 'avant' },
+  F: { vin: 'WVWZZZAUZLW053403', famille: 'freinage', position: 'avant' },
+  G: { vin: 'WVGZZZ1TZ1W123456', famille: 'freinage', position: 'avant' },
+  H: { vin: 'WVGZZZ1TZ9W123456', famille: 'freinage', position: 'avant' }
+};
+
+const STEP_TITLES = {
+  vehicule: '1. VÉHICULE · decode_vehicle',
+  besoin: '2. BESOIN · saisie_vendeur',
+  reference: '3. RÉFÉRENCE · catalog_lookup',
+  stock: '4. OFFRE · check_stock',
+  prix_delai: '4. OFFRE · get_price_delay',
+  validation: '5. VALIDATION · accord_client'
+};
+
+function iconFor(status) {
+  const map = {
+    ok: '🟢', confirmed: '🟢', in_stock: '🟢', accord_recu: '🟢', saisi: '🟢',
+    partial: '🟠', price_only: '🟠', missing_criteria: '🟠',
+    ambiguous: '🔴', not_found: '🔴', error: '🔴', out_of_stock: '🔴', invalid_input: '🔴'
+  };
+  return map[status] || '•';
+}
+
+function renderEtape(e) {
+  const r = e.resultat;
+  const icon = iconFor(r.status);
+  let color = 'green';
+  if (['ambiguous','not_found','error','out_of_stock','invalid_input'].includes(r.status)) color = 'red';
+  else if (['partial','price_only','missing_criteria'].includes(r.status)) color = 'orange';
+
+  let detail = '';
+  if (e.step === 'vehicule') {
+    if (r.status === 'ambiguous') {
+      detail = '<div class="detail" style="color:var(--red);">⚠ Sources contradictoires :<br>' +
+        r.candidates.map(c => '• ' + c.source + ' : ' + c.make + ' ' + c.model + ' / moteur ' + c.engine_code).join('<br>') +
+        '<br><em>motif : ' + r.reason + '</em><br>→ ' + r.action + '</div>';
+    } else if (r.vehicle) {
+      detail = '<div class="detail">' + r.vehicle.make + ' ' + r.vehicle.model +
+        (r.vehicle.engine_code ? ' · moteur ' + r.vehicle.engine_code : '') +
+        (r.vehicle.year ? ' · ' + r.vehicle.year : '') + '</div>';
+    } else if (r.reason) {
+      detail = '<div class="detail" style="color:var(--red);">' + r.reason + '</div>';
+    }
+  } else if (e.step === 'reference') {
+    if (r.status === 'confirmed') {
+      const a = r.references[0];
+      detail = '<div class="detail"><strong>' + a.aftermarket_brand + ' ' + a.aftermarket_ref + '</strong> (OEM ' + a.oem + ')<br><span style="color:var(--green);">compatibilité confirmée par TecDoc</span></div>';
+    } else if (r.status === 'missing_criteria') {
+      detail = '<div class="detail" style="color:var(--orange);">Critères discriminants manquants :<br>' +
+        r.required_criteria.map(c => '• ' + c).join('<br>') +
+        '<br><em>' + r.candidates_count + ' candidats potentiels</em></div>';
+    } else if (r.reason) {
+      detail = '<div class="detail" style="color:var(--red);">' + r.reason + '</div>';
+    }
+  } else if (e.step === 'stock') {
+    detail = '<div class="detail">quantité disponible : ' + r.quantity + '</div>';
+  } else if (e.step === 'prix_delai') {
+    if (r.price && r.delay) {
+      const dj = r.delay.days === null ? '<span style="color:var(--orange);">non disponible</span>' : r.delay.days + ' jours';
+      detail = '<div class="detail">prix HT : ' + r.price.value_ht + ' ' + r.price.currency +
+        '<br>délai : ' + dj + '</div>';
+    }
+  }
+
+  const decis = e.decision === 'poursuivre' ? 'POURSUIVRE' : 'BLOQUER';
+  const decisClass = e.decision === 'poursuivre' ? 'ok' : 'ko';
+
+  return '<div class="step ' + color + '">' +
+    '<div class="title">' + icon + ' ' + STEP_TITLES[e.step] + '</div>' +
+    '<div class="meta">statut : ' + r.status + ' · source : ' + (r.source || '—') + ' · ' + (r.timestamp || '—') + '</div>' +
+    detail +
+    '<div class="decis ' + decisClass + '">► décision : ' + decis + '</div>' +
+    '</div>';
+}
+
+function render(dossier) {
+  const ok = dossier.statut_global === 'PRET_POUR_VALIDATION_HUMAINE';
+  let html = '<div class="card">';
+
+  html += '<div class="statut-global ' + (ok ? 'ok' : 'ko') + '">' +
+    (ok ? '🟢 ' : '🔴 ') +
+    (ok ? 'PRÊT POUR VALIDATION HUMAINE' : 'BLOQUÉ') + '</div>';
+
+  if (dossier.raison_blocage) {
+    html += '<div class="avertissements"><strong>Action suivante :</strong> ' + dossier.raison_blocage + '</div>';
+  }
+
+  html += '<h2 class="section-title" style="margin-top:16px;">Journal des étapes</h2>';
+  dossier.etapes.forEach(e => { html += renderEtape(e); });
+
+  if (!ok) {
+    html += '<h2 class="section-title" style="margin-top:16px;">Contrôles aval</h2>';
+    html += '<div class="controles">';
+    ['stock', 'prix', 'delai'].forEach(nom => {
+      const c = dossier.controles[nom];
+      let val = '';
+      if (nom === 'stock') val = 'qté=' + c.quantite;
+      else if (nom === 'prix') val = (c.valeur_ht || '—') + ' ' + (c.devise || '');
+      else val = c.jours !== null ? c.jours + ' j' : 'n/a';
+      html += '<div class="ctrl-row"><span class="label">' + c.statut + ' ' + nom + '</span>' +
+        '<span class="val">' + val + '<span class="src">' + (c.source || '—') + '</span></span></div>';
+    });
+    html += '</div>';
+  }
+
+  if (dossier.avertissements && dossier.avertissements.length) {
+    html += '<div class="avertissements"><strong>Avertissements :</strong><br>' +
+      dossier.avertissements.map(a => '• ' + a).join('<br>') + '</div>';
+  }
+
+  html += '<details><summary>Voir le dossier JSON complet</summary>' +
+    '<pre>' + JSON.stringify(dossier, null, 2) + '</pre></details>';
+
+  html += '</div>';
+
+  document.getElementById('resultat').innerHTML = html;
+  document.getElementById('resultat').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// ============================================================
+// INTERACTIONS
+// ============================================================
+let currentScenario = 'A';
+
+document.querySelectorAll('#quick button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const sc = btn.dataset.sc;
+    currentScenario = sc;
+    document.querySelectorAll('#quick button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const s = SCENARIOS[sc];
+    document.getElementById('vin').value = s.vin;
+    document.getElementById('famille').value = s.famille;
+    document.getElementById('position').value = s.position;
+    // Lancer automatiquement
+    document.getElementById('btn-lancer').click();
+  });
+});
+
+document.getElementById('btn-lancer').addEventListener('click', () => {
+  const vin = document.getElementById('vin').value.trim().toUpperCase();
+  const immat = document.getElementById('immat').value.trim();
+  const famille = document.getElementById('famille').value;
+  const position = document.getElementById('position').value;
+  const qte = parseInt(document.getElementById('qte').value, 10) || 1;
+
+  if (!vin) {
+    document.getElementById('resultat').innerHTML =
+      '<div class="card"><div class="empty">Saisissez un VIN pour lancer la vérification.</div></div>';
+    return;
+  }
+
+  const btn = document.getElementById('btn-lancer');
+  btn.disabled = true;
+  btn.textContent = 'Interrogation des outils…';
+
+  // Simulation d'un délai réseau pour le réalisme
+  setTimeout(() => {
+    const dossier = runDossier(vin, immat, famille, position, qte, currentScenario);
+    render(dossier);
+    btn.disabled = false;
+    btn.textContent = 'Lancer la vérification';
+  }, 400);
+});
+
+// Auto-remplissage du VIN avec le scénario A au chargement
+window.addEventListener('DOMContentLoaded', () => {
+  document.querySelector('#quick button[data-sc="A"]').classList.add('active');
+  document.getElementById('vin').value = SCENARIOS.A.vin;
+});
+</script>
+
+</body>
+</html>
