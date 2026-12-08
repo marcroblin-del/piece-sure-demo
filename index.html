@@ -4,110 +4,29 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b3d91">
-<meta name="apple-mobile-web-app-capable" content="yes">
 <title>PIÈCE-SÛRE AI — Démonstrations</title>
 <style>
-  * { box-sizing: border-box; -webkit-text-size-adjust: 100%; }
+  * { box-sizing: border-box; }
   html, body {
     margin: 0; padding: 0; min-height: 100vh;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     background: linear-gradient(180deg, #0b3d91 0%, #0f172a 100%);
     color: #fff; display: flex; align-items: center; justify-content: center;
-    padding: calc(20px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom));
+    padding: 20px;
   }
-  .wrap { max-width: 520px; width: 100%; }
+  .wrap { max-width: 480px; width: 100%; }
   h1 { font-size: 28px; font-weight: 800; margin: 0 0 6px; letter-spacing: -0.5px; }
-  .rule {
-    font-size: 13px; opacity: .75; letter-spacing: .5px;
-    margin-bottom: 32px; text-transform: uppercase;
-  }
+  .rule { font-size: 13px; opacity: .75; letter-spacing: .5px; margin-bottom: 32px; text-transform: uppercase; }
   .card {
-    display: block; background: rgba(255,255,255,0.06);
-    border: 1px solid rgba(255,255,255,0.12);
-    border-radius: 12px; padding: 20px; margin-bottom: 14px;
-    text-decoration: none; color: #fff;
-    transition: background 200ms, transform 200ms;
-    -webkit-tap-highlight-color: transparent;
+    display: block; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 12px; padding: 20px; margin-bottom: 16px; text-decoration: none; color: #fff;
   }
-  .card:active { background: rgba(255,255,255,0.14); transform: scale(0.98); }
+  .card:active { background: rgba(255,255,255,0.14); }
   .card .icon { font-size: 28px; margin-bottom: 8px; }
-  .card .title { font-size: 17px; font-weight: 700; margin-bottom: 4px; }
-  .card .sub { font-size: 13px; opacity: .75; line-height: 1.45; }
-  .card .meta { font-size: 11px; opacity: .55; margin-top: 8px;
-    letter-spacing: .3px; text-transform: uppercase; }
-  footer {
-    font-size: 11px; opacity: .5; text-align: center;
-    margin-top: 28px; line-height: 1.5;
-  }
-</style>
-</head>
-<body>
-<div class="wrap">
-  <h1>PIÈCE-SÛRE AI</h1>
-  <div class="rule">Ne pas deviner → vérifier → décider → tracer</div>
-
-  <a class="card" href="apercu-assistant.html">
-    <div class="icon">🔍</div>
-    <div class="title">Aperçu interactif</div>
-    <div class="sub">Saisissez un VIN, choisissez une famille de pièces, observez les 5 étapes du parcours et les 8 scénarios (vert, orange, bloqué, ambiguïté).</div>
-    <div class="meta">~2 min · outils simulés</div>
-  </a>
-
-  <a class="card" href="video-demo.html">
-    <div class="icon">🎬</div>
-    <div class="title">Démonstration animée</div>
-    <div class="sub">3 minutes avec voix off. Cliquez sur « Activer la voix » puis « Cinéma ». Sous-titres intégrés si le son n'est pas disponible.</div>
-    <div class="meta">3 min · voix off</div>
-  </a>
-
-  <footer>
-    Maquette — les 4 outils sont simulés.<br>
-    Aucune donnée réelle. Aucune clé API.
-  </footer>
-</div>
-</body>
-</html>
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b3d91">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<title>PIÈCE-SÛRE AI — Démonstrations</title>
-<style>
-  * { box-sizing: border-box; -webkit-text-size-adjust: 100%; }
-  html, body {
-    margin: 0; padding: 0; min-height: 100vh;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background: linear-gradient(180deg, #0b3d91 0%, #0f172a 100%);
-    color: #fff; display: flex; align-items: center; justify-content: center;
-    padding: calc(20px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom));
-  }
-  .wrap { max-width: 520px; width: 100%; }
-  h1 { font-size: 28px; font-weight: 800; margin: 0 0 6px; letter-spacing: -0.5px; }
-  .rule {
-    font-size: 13px; opacity: .75; letter-spacing: .5px;
-    margin-bottom: 32px; text-transform: uppercase;
-  }
-  .card {
-    display: block; background: rgba(255,255,255,0.06);
-    border: 1px solid rgba(255,255,255,0.12);
-    border-radius: 12px; padding: 20px; margin-bottom: 14px;
-    text-decoration: none; color: #fff;
-    transition: background 200ms, transform 200ms;
-    -webkit-tap-highlight-color: transparent;
-  }
-  .card:active { background: rgba(255,255,255,0.14); transform: scale(0.98); }
-  .card .icon { font-size: 28px; margin-bottom: 8px; }
-  .card .title { font-size: 17px; font-weight: 700; margin-bottom: 4px; }
-  .card .sub { font-size: 13px; opacity: .75; line-height: 1.45; }
-  .card .meta { font-size: 11px; opacity: .55; margin-top: 8px;
-    letter-spacing: .3px; text-transform: uppercase; }
-  footer {
-    font-size: 11px; opacity: .5; text-align: center;
-    margin-top: 28px; line-height: 1.5;
-  }
+  .card .title { font-size: 17px; font-weight: 700; margin-bottom: 6px; }
+  .card .sub { font-size: 14px; opacity: .75; line-height: 1.45; }
+  .card .meta { font-size: 11px; opacity: .55; margin-top: 10px; text-transform: uppercase; }
+  footer { font-size: 11px; opacity: .5; text-align: center; margin-top: 30px; line-height: 1.5; }
 </style>
 </head>
 <body>
