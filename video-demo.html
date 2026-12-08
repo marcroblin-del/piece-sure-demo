@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>PIÈCE-SÛRE AI — Démonstration vidéo</title>
+<style>
+  :root {
+    --bg: #0f172a; --bg2: #1e293b; --fg: #e6edf7; --dim: #94a3b8;
+    --blue: #3b82f6; --blue-dark: #0b3d91;
+    --green: #22c55e; --orange: #f59e0b; --red: #ef4444;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%;
+    background: var(--bg); color: var(--fg);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    overflow: hidden;
+  }
+  #app { position: relative; width: 100vw; height: 100vh; }
+  #hud {
+    position: absolute; top: 0; left: 0; right: 0;
+    padding: 12px 20px; display: flex; justify-content: space-between;
+    font-size: 12px; color: var(--dim); z-index: 10;
+  }
+  #hud strong { color: var(--fg); }
+  #progress {
+    position: absolute; bottom: 0; left: 0; height: 2px;
+    background: var(--blue); width: 0%;
+    z-index: 10;
+  }
+  #stage {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    padding: 50px 40px 110px 40px;
+  }
+  #subtitles {
+    position: absolute; bottom: 32px; left: 50%; transform: translateX(-50%);
+    max-width: 920px; text-align: center;
+    font-size: 17px; line-height: 1.5; color: var(--fg);
+    background: rgba(0,0,0,0.55); padding: 10px 22px; border-radius: 6px;
+    z-index: 10; min-height: 44px; min-width: 400px;
+    backdrop-filter: blur(6px); transition: opacity 250ms;
+  }
+  #controls {
+    position: absolute; top: 10px; right: 20px;
+    display: flex; gap: 6px; z-index: 20; transition: opacity 250ms;
+  }
+  #controls button {
+    background: rgba(255,255,255,0.08); color: var(--fg); border: 1px solid rgba(255,255,255,0.12);
+    padding: 6px 11px; border-radius: 4px; font-size: 12px; cursor: pointer;
+  }
+  #controls button:hover { background: rgba(255,255,255,0.18); }
+  body.cinema #controls, body.cinema #hud { opacity: 0; pointer-events: none; }
+  body.cinema #subtitles { display: none; }
+
+  /* Reveal animation */
+  .rv {
+    opacity: 0; transform: translateY(14px);
+    animation: rv 600ms cubic-bezier(.2,.7,.3,1) forwards;
+  }
+  @keyframes rv { to { opacity: 1; transform: translateY(0); } }
+
+  /* Typographic */
+  .typo { text-align: center; max-width: 900px; }
+  .typo .l1 { font-size: 60px; font-weight: 700; line-height: 1.15; letter-spacing: -1px; }
+  .typo .l2 { font-size: 64px; font-weight: 800; line-height: 1.1; color: var(--blue); margin-top: 18px; letter-spacing: -1px; }
+  .typo .l3 { font-size: 26px; color: var(--dim); margin-top: 28px; line-height: 1.4; }
+  .typo .huge { font-size: 72px; font-weight: 800; letter-spacing: -1.5px; }
+  .typo .sub { font-size: 22px; color: var(--dim); margin-top: 22px; line-height: 1.5; }
+  .typo .green { color: var(--green); }
+  .typo .orange { color: var(--orange); }
+  .typo .red { color: var(--red); }
+  .typo .dim { color: var(--dim); }
+  .typo .line-item { font-size: 34px; font-weight: 600; line-height: 1.4; }
+
+  /* Terminal */
+  .term {
+    background: #0a0f1e; border: 1px solid #1e293b; border-radius: 10px;
+    padding: 22px 26px; font-family: "SF Mono", Menlo, Consolas, monospace;
+    font-size: 15px; line-height: 1.65;
+    box-shadow: 0 24px 80px rgba(0,0,0,0.55);
+    width: 100%; max-width: 1050px; max-height: 78vh; overflow: hidden;
+  }
+  .term .prompt { color: #64748b; }
+  .term .step-title {
+    color: var(--blue); font-weight: 700; margin-top: 14px;
+    border-bottom: 1px solid #1e293b; padding-bottom: 5px;
+  }
+  .term .step-title:first-of-type { margin-top: 0; }
+  .term .ok { color: var(--green); }
+  .term .warn { color: var(--orange); }
+  .term .err { color: var(--red); }
+  .term .src { color: #94a3b8; }
+  .term .dim { color: #64748b; }
+  .term .dk-ok { color: var(--green); font-weight: 700; }
+  .term .dk-ko { color: var(--red); font-weight: 700; }
+  .term .cursor {
+    display: inline-block; width: 8px; height: 16px;
+    background: var(--fg); vertical-align: text-bottom;
+    animation: blink 1s steps(2) infinite;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  /* Interface mock */
+  .ui {
+    background: #f4f6fb; color: #111;
+    border-radius: 10px; padding: 0; width: 100%; max-width: 900px;
+    box-shadow: 0 24px 80px rgba(0,0,0,0.55); overflow: hidden;
+  }
+  .ui .head { background: #0b3d91; color: #fff; padding: 14px 24px; }
+  .ui .head b { font-size: 17px; }
+  .ui .head small { opacity: .8; font-size: 12px; margin-left: 8px; }
+  .ui .body { padding: 20px 24px; }
+  .ui .status {
+    font-size: 16px; font-weight: 700; padding: 12px 16px;
+    border-radius: 6px; margin-bottom: 14px;
+  }
+  .ui .status.ko { background: #fdecec; color: #b00020; border: 1px solid #f3b8b8; }
+  .ui .status.ok { background: #e6f6ea; color: #1a7f37; border: 1px solid #b6e2c2; }
+  .ui .step {
+    border-left: 4px solid #c7d0e0; padding: 7px 14px; margin: 7px 0;
+    font-size: 13.5px; background: #f9fbff; border-radius: 0 4px 4px 0;
+  }
+  .ui .step.green { border-color: #1a7f37; }
+  .ui .step.orange { border-color: #b35900; }
+  .ui .step.red { border-color: #b00020; }
+  .ui .msg {
+    background: #fff3cd; padding: 12px 16px; border-radius: 4px;
+    border-left: 4px solid #d39e00; margin-top: 12px; font-size: 14px;
+  }
+  .ui .hint { font-size: 12px; color: #555; margin-top: 8px; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="hud">
+    <div><strong>PIÈCE-SÛRE AI</strong> · Démonstration</div>
+    <div id="timer">0:00 / 3:00</div>
+  </div>
+  <div id="stage"></div>
+  <div id="subtitles"></div>
+  <div id="progress"></div>
+  <div id="controls">
+    <button id="btn-play">⏸ Pause</button>
+    <button id="btn-restart">↻ Recommencer</button>
+    <button id="btn-cinema">🎬 Cinéma</button>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// DONNÉES
+// ============================================================
+const TOTAL = 180000; // 3 min en ms
+
+// Helper : ligne avec délai d'apparition
+const rv = (html, delay, cls = '') =>
+  `<div class="rv ${cls}" style="animation-delay:${delay}ms">${html}</div>`;
+
+// ============================================================
+// SCÈNES
+// ============================================================
+const SCENES = [
+  // ---------- 1. Accroche (15s) ----------
+  {
+    at: 0,
+    render: () => `
+      <div class="typo">
+        ${rv('<div class="line-item">Une pièce de freinage mal choisie,</div>', 400)}
+        ${rv('<div class="line-item">c\'est un retour client,</div>', 2400)}
+        ${rv('<div class="line-item">un immobilisé,</div>', 4400)}
+        ${rv('<div class="line-item red">et parfois un accident.</div>', 6400)}
+        ${rv('<div class="sub" style="margin-top:60px;font-size:18px"><span class="dim">PIÈCE-SÛRE AI — démonstration</span></div>', 10500)}
+      </div>`
+  },
+
+  // ---------- 2. Règle (15s) ----------
+  {
+    at: 15000,
+    render: () => `
+      <div class="typo">
+        ${rv('<div class="huge">NE PAS DEVINER</div>', 400)}
+        ${rv('<div class="l2" style="font-size:52px;margin-top:24px">VÉRIFIER → DÉCIDER → TRACER</div>', 2600)}
+        ${rv('<div class="sub">Si une preuve manque, l\'assistant bloque et dit pourquoi.</div>', 6800)}
+      </div>`
+  },
+
+  // ---------- 3. Dossier vert (45s) ----------
+  {
+    at: 30000,
+    render: () => `
+      <div class="term">
+        ${rv('<span class="prompt">$</span> python demo.py --dossier A', 200)}
+        ${rv('<span class="step-title">1. VÉHICULE · decode_vehicle</span>', 900)}
+        ${rv('<span class="ok">🟢</span> statut : ok · <span class="src">source : 7zap (ReefAPI)</span> · 14:32:00Z', 1800)}
+        ${rv('   véhicule : Volkswagen Golf VII · moteur CRB · 2016', 2600)}
+        ${rv('<span class="dk-ok">► décision : POURSUIVRE</span> <span class="dim">(statut ok)</span>', 3400)}
+        ${rv('<span class="step-title">2. BESOIN · saisie_vendeur</span>', 7200)}
+        ${rv('<span class="ok">🟢</span> statut : saisi · <span class="src">source : saisie vendeur</span>', 8100)}
+        ${rv('   famille : freinage · position : avant', 8800)}
+        ${rv('<span class="step-title">3. RÉFÉRENCE · catalog_lookup</span>', 12400)}
+        ${rv('<span class="ok">🟢</span> statut : confirmed · <span class="src">source : TecDoc</span>', 13300)}
+        ${rv('   référence : <b>Brembo P 85 126</b> (OEM 5Q0698151K)', 14100)}
+        ${rv('   <span class="ok">compatibilité confirmée par TecDoc</span>', 14900)}
+        ${rv('<span class="dk-ok">► décision : POURSUIVRE</span>', 15700)}
+        ${rv('<span class="step-title">4. OFFRE · check_stock + get_price_delay</span>', 19800)}
+        ${rv('<span class="ok">🟢</span> stock : 3 · <span class="src">InvenTree</span> · <span class="ok">valid_until 14:55Z</span>', 20700)}
+        ${rv('<span class="ok">🟢</span> prix  : 84,20 EUR · <span class="src">InvenTree price_breaks</span>', 21500)}
+        ${rv('<span class="ok">🟢</span> délai : 2 jours · <span class="src">Fournisseur X</span>', 22300)}
+        ${rv('<span class="dk-ok">► décision : POURSUIVRE</span> <span class="dim">(4 contrôles confirmés)</span>', 23100)}
+        ${rv('<span class="step-title">5. VALIDATION · accord_client</span>', 28000)}
+        ${rv('<span class="ok">🟢</span> accord client : reçu · <span class="src">saisie vendeur</span>', 28900)}
+        ${rv('<span class="dk-ok">► décision : POURSUIVRE</span> <span class="dim">(accord explicite)</span>', 29700)}
+        ${rv('', 34000)}
+        ${rv('<span class="ok" style="font-size:17px;font-weight:700">✓ Dossier PRÊT POUR VALIDATION HUMAINE</span>', 35000)}
+        ${rv('<span class="dim">Le vendeur humain valide ; l\'IA ne commande jamais.</span>', 37800)}
+      </div>`
+  },
+
+  // ---------- 4. Blocage (30s) ----------
+  {
+    at: 75000,
+    render: () => `
+      <div class="term">
+        ${rv('<span class="prompt">$</span> python demo.py --dossier C', 200)}
+        ${rv('<span class="step-title">1. VÉHICULE · decode_vehicle</span>', 900)}
+        ${rv('<span class="ok">🟢</span> statut : ok · <span class="src">source : 7zap (ReefAPI)</span>', 1700)}
+        ${rv('   véhicule : Ford Focus · 2018', 2400)}
+        ${rv('<span class="step-title">2. BESOIN · saisie_vendeur</span>', 4400)}
+        ${rv('<span class="ok">🟢</span> statut : saisi · famille : freinage · position : avant', 5200)}
+        ${rv('<span class="step-title">3. RÉFÉRENCE · catalog_lookup</span>', 7200)}
+        ${rv('<span class="warn">🟠</span> statut : <b>missing_criteria</b> · <span class="src">source : TecDoc</span>', 8100)}
+        ${rv('<span class="warn">   critères discriminants manquants :</span>', 9000)}
+        ${rv('<span class="warn">     - diamètre disque</span>', 9600)}
+        ${rv('<span class="warn">     - système</span>', 10100)}
+        ${rv('<span class="warn">     - côté</span>', 10600)}
+        ${rv('   <span class="dim">4 candidats potentiels — aucun choix arbitraire</span>', 11300)}
+        ${rv('<span class="dk-ko">► décision : BLOQUER</span> <span class="dim">(statut missing_criteria)</span>', 12100)}
+        ${rv('', 15000)}
+        ${rv('<span class="err" style="font-size:17px;font-weight:700">🔴 Dossier BLOQUÉ</span>', 15800)}
+        ${rv('<span class="warn">Action suivante :</span>', 16800)}
+        ${rv('<span class="warn">  demander le diamètre du disque, le système, le côté.</span>', 17600)}
+        ${rv('<span class="dim">Le vendeur pose une seule question au client.</span>', 19800)}
+      </div>`
+  },
+
+  // ---------- 5. Bug injecté (25s) ----------
+  {
+    at: 105000,
+    render: () => `
+      <div class="term">
+        ${rv('<span class="prompt">$</span> python demo.py --dossier A --bug', 200)}
+        ${rv('<span class="dim">— Démonstration du filet de sécurité —</span>', 900)}
+        ${rv('', 1400)}
+        ${rv('Un orchestrateur bugué marque un prix périmé (25 min) en <span class="ok">🟢</span>.', 2200)}
+        ${rv('', 3400)}
+        ${rv('   prix marqué : <span class="ok">🟢 84,20 EUR</span>', 4200)}
+        ${rv('   timestamp   : <span class="err">14:07:00Z</span> <span class="dim">(il y a 25 minutes)</span>', 5200)}
+        ${rv('', 6400)}
+        ${rv('<span class="dim">→ passage au validateur…</span>', 7400)}
+        ${rv('', 8400)}
+        ${rv('<span class="ok" style="font-size:17px;font-weight:700">✅ Bug détecté — dossier rejeté comme prévu.</span>', 9600)}
+        ${rv('<span class="err">   - contrôle prix 🟢 mais timestamp &gt; 15 min</span>', 11800)}
+        ${rv('', 14400)}
+        ${rv('<span class="dim">Aucun dossier périmé ne peut passer en production,</span>', 15200)}
+        ${rv('<span class="dim">même si l\'orchestrateur lui-même se trompe.</span>', 16400)}
+      </div>`
+  },
+
+  // ---------- 6. CI (15s) ----------
+  {
+    at: 130000,
+    render: () => `
+      <div class="term">
+        ${rv('<span class="prompt">$</span> make test', 200)}
+        ${rv('', 600)}
+        ${rv('tests/test_scenarios.py <span class="ok">...........  [ 11 passed ]</span>', 1600)}
+        ${rv('tests/test_garde_fous.py <span class="ok">..........  [ 20 passed ]</span>', 2400)}
+        ${rv('tests/test_journal.py <span class="ok">.............  [  7 passed ]</span>', 3200)}
+        ${rv('', 4000)}
+        ${rv('<span class="ok" style="font-weight:700">============ 38 passed in 0.8s ============</span>', 5000)}
+        ${rv('', 7000)}
+        ${rv('<span class="dim">11 garde-fous vérifiés à chaque commit,</span>', 8000)}
+        ${rv('<span class="dim">sur GitHub comme sur GitLab.</span>', 9200)}
+      </div>`
+  },
+
+  // ---------- 7. Interface vendeur (20s) ----------
+  {
+    at: 145000,
+    render: () => `
+      <div class="ui">
+        ${rv('<div class="head"><b>PIÈCE-SÛRE AI</b><small>Ne pas deviner → vérifier → décider → tracer</small></div>', 200)}
+        <div class="body">
+          ${rv('<div class="status ko">🔴 BLOQUÉ</div>', 2200)}
+          ${rv('<div class="step green"><strong>vehicule</strong> · statut: ok · source: 7zap · 14:32Z</div>', 3200)}
+          ${rv('<div class="step green"><strong>besoin</strong> · statut: saisi · source: vendeur</div>', 3800)}
+          ${rv('<div class="step orange"><strong>reference</strong> · statut: missing_criteria · source: TecDoc</div>', 4400)}
+          ${rv('<div class="msg"><strong>Critères à demander :</strong> diamètre disque, système, côté</div>', 6200)}
+          ${rv('<div class="hint">Aucune commande n\'est passée. Le dossier est préparé pour validation humaine.</div>', 8600)}
+        </div>
+      </div>`
+  },
+
+  // ---------- 8. Conclusion (15s) ----------
+  {
+    at: 165000,
+    render: () => `
+      <div class="typo">
+        ${rv('<div class="line-item"><span class="green">0 €</span> d\'outils payants.</div>', 400)}
+        ${rv('<div class="line-item" style="margin-top:18px"><span class="green">4</span> outils · <span class="green">11</span> garde-fous · <span class="green">38</span> tests.</div>', 2400)}
+        ${rv('<div class="line-item" style="margin-top:18px">Le vendeur humain reste le seul à valider.</div>', 4400)}
+        ${rv('<div class="sub" style="margin-top:60px;font-size:20px"><strong>PIÈCE-SÛRE AI</strong><br><span class="dim">NE PAS DEVINER</span></div>', 7800)}
+      </div>`
+  }
+];
+
+// ============================================================
+// SOUS-TITRES (timestamps globaux)
+// ============================================================
+const SUBS = [
+  { at: 400,   text: "Une pièce de freinage mal choisie, c'est un retour client, un immobilisé, et parfois un accident." },
+  { at: 15400, text: "PIÈCE-SÛRE AI applique une règle unique : ne pas deviner. Vérifier, décider, tracer." },
+  { at: 30400, text: "Un VIN, une famille de pièces. L'assistant appelle quatre outils." },
+  { at: 38000, text: "Chaque étape affiche sa source, son horodatage, et sa décision." },
+  { at: 50000, text: "Quand tout est confirmé, le dossier est prêt pour validation humaine." },
+  { at: 75400, text: "Ici, le catalogue TecDoc renvoie quatre références possibles." },
+  { at: 82000, text: "L'assistant ne choisit pas la plus probable. Il bloque, et dit ce qu'il manque." },
+  { at: 92000, text: "Le vendeur pose une seule question au client." },
+  { at: 105400, text: "Et si l'orchestrateur lui-même se trompe ? Un prix périmé marqué vert par erreur." },
+  { at: 114000, text: "Le validateur le rejette mécaniquement. Aucun dossier périmé ne peut passer." },
+  { at: 130400, text: "Trente-huit tests automatisés couvrent les onze garde-fous." },
+  { at: 137000, text: "À chaque modification, la CI vérifie que la règle n'a pas été contournée." },
+  { at: 145400, text: "Le vendeur voit la même chose, dans une interface simple." },
+  { at: 152000, text: "Un dossier vert, un dossier orange avec une action, ou un dossier rouge avec une seule question." },
+  { at: 162000, text: "Jamais de « normalement ça passe »." },
+  { at: 165400, text: "Zéro euro d'outils payants. Quatre outils, onze garde-fous, trente-huit tests." },
+  { at: 174000, text: "Et à la fin, une seule personne valide : le vendeur." }
+];
+
+// ============================================================
+// ÉTAT
+// ============================================================
+const stage = document.getElementById('stage');
+const subsEl = document.getElementById('subtitles');
+const timerEl = document.getElementById('timer');
+const progressEl = document.getElementById('progress');
+const btnPlay = document.getElementById('btn-play');
+const btnRestart = document.getElementById('btn-restart');
+const btnCinema = document.getElementById('btn-cinema');
+
+let startTime = performance.now();
+let pausedAt = 0;
+let paused = false;
+let currentSceneIdx = -1;
+let rafId = null;
+let currentSub = null;
+
+// ============================================================
+// RENDU
+// ============================================================
+function showScene(idx) {
+  const scene = SCENES[idx];
+  stage.innerHTML = '';
+  const wrap = document.createElement('div');
+  wrap.style.width = '100%';
+  wrap.style.display = 'flex';
+  wrap.style.justifyContent = 'center';
+  wrap.innerHTML = scene.render();
+  stage.appendChild(wrap);
+  // force reflow pour déclencher les animations
+  void wrap.offsetWidth;
+  // force toutes les animations à démarrer
+  wrap.querySelectorAll('.rv').forEach(el => {
+    const d = el.style.animationDelay;
+    el.style.animationDelay = '0ms';
+    void el.offsetWidth;
+    el.style.animationDelay = d;
+  });
+}
+
+function sceneAt(t) {
+  let idx = 0;
+  for (let i = 0; i < SCENES.length; i++) {
+    if (SCENES[i].at <= t) idx = i;
+    else break;
+  }
+  return idx;
+}
+
+function fmt(ms) {
+  const s = Math.floor(ms / 1000);
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+}
+
+function updateSubs(t) {
+  let sub = null;
+  for (const s of SUBS) {
+    if (s.at <= t) sub = s;
+    else break;
+  }
+  if (sub !== currentSub) {
+    currentSub = sub;
+    if (sub) {
+      subsEl.style.opacity = '0';
+      setTimeout(() => {
+        subsEl.textContent = sub.text;
+        subsEl.style.opacity = '1';
+      }, 180);
+    } else {
+      subsEl.textContent = '';
+    }
+  }
+}
+
+// ============================================================
+// BOUCLE
+// ============================================================
+function loop(now) {
+  if (paused) return;
+
+  const elapsed = now - startTime;
+
+  if (elapsed >= TOTAL) {
+    timerEl.textContent = '3:00 / 3:00';
+    progressEl.style.width = '100%';
+    subsEl.textContent = '';
+    return;
+  }
+
+  timerEl.textContent = `${fmt(elapsed)} / 3:00`;
+  progressEl.style.width = `${(elapsed / TOTAL) * 100}%`;
+
+  const idx = sceneAt(elapsed);
+  if (idx !== currentSceneIdx) {
+    currentSceneIdx = idx;
+    showScene(idx);
+  }
+
+  updateSubs(elapsed);
+  rafId = requestAnimationFrame(loop);
+}
+
+// ============================================================
+// CONTRÔLES
+// ============================================================
+btnPlay.addEventListener('click', () => {
+  if (paused) {
+    startTime = performance.now() - pausedAt;
+    paused = false;
+    btnPlay.textContent = '⏸ Pause';
+    rafId = requestAnimationFrame(loop);
+  } else {
+    paused = true;
+    pausedAt = performance.now() - startTime;
+    btnPlay.textContent = '▶ Reprendre';
+    cancelAnimationFrame(rafId);
+  }
+});
+
+btnRestart.addEventListener('click', () => {
+  cancelAnimationFrame(rafId);
+  startTime = performance.now();
+  pausedAt = 0;
+  paused = false;
+  currentSceneIdx = -1;
+  currentSub = null;
+  btnPlay.textContent = '⏸ Pause';
+  subsEl.textContent = '';
+  progressEl.style.width = '0%';
+  timerEl.textContent = '0:00 / 3:00';
+  rafId = requestAnimationFrame(loop);
+});
+
+btnCinema.addEventListener('click', () => {
+  document.body.classList.toggle('cinema');
+  btnCinema.textContent = document.body.classList.contains('cinema') ? '🎬 Quitter' : '🎬 Cinéma';
+});
+
+// Touche Échap pour quitter le mode cinéma
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && document.body.classList.contains('cinema')) {
+    document.body.classList.remove('cinema');
+    btnCinema.textContent = '🎬 Cinéma';
+  }
+  if (e.key === ' ' && e.target.tagName !== 'BUTTON') {
+    e.preventDefault();
+    btnPlay.click();
+  }
+});
+
+// ============================================================
+// DÉMARRAGE
+// ============================================================
+rafId = requestAnimationFrame(loop);
+</script>
+</body>
+</html>
